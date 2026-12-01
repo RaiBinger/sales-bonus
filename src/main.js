@@ -98,7 +98,7 @@ function analyzeSalesData(data, options) {
             // console.log(item.sku, "cost", cost, "revenue", revenue, "profit", profit, "quantity", item.quantity);
             seller.profit += profit;
             if (!seller.products_sold[item.sku]) {
-                seller.products_sold[item.sku] = 1;
+                seller.products_sold[item.sku] = 0;
                 // console.log(seller.products_sold);
             }
             seller.products_sold[item.sku] += item.quantity;
