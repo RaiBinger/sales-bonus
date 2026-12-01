@@ -89,6 +89,7 @@ function analyzeSalesData(data, options) {
         seller.revenue += record.total_amount;
         record.items.forEach(item => {
             const product = productIndex[item.sku];
+            // console.log(productIndex[item.sku]);
             const cost = product.purchase_price * item.quantity;                
             const revenue = calculateRevenue(item);
             // console.log(item);
@@ -97,9 +98,12 @@ function analyzeSalesData(data, options) {
             // console.log(item.sku, "cost", cost, "revenue", revenue, "profit", profit, "quantity", item.quantity);
             seller.profit += profit;
             if (!seller.products_sold[item.sku]) {
-                seller.products_sold[item.sku] = 0;
-            };
-            seller.products_sold[item.sku] += 1;
+                seller.products_sold[item.sku] = 1;
+                // console.log(seller.products_sold);
+            }
+            seller.products_sold[item.sku] += item.quantity;
+            // console.log(item);
+            // console.log(seller.products_sold);
         });            
     });
 // @TODO: Сортировка продавцов по прибыли
@@ -112,7 +116,7 @@ function analyzeSalesData(data, options) {
             .map(([sku, quantity]) => ({sku, quantity}))
             .sort((a, b) => b.quantity - a.quantity)
             .slice(0, 10);
-        // console.log("seller.top_product", seller.top_product);
+        // console.log("seller.top_product", seller.top_products);
     });
 // @TODO: Подготовка итоговой коллекции с нужными полями
     return sellerStats.map(seller => ({
@@ -124,5 +128,5 @@ function analyzeSalesData(data, options) {
         top_products: seller.top_products, // Массив объектов вида: { "sku": "SKU_008","quantity": 10}, топ-10 товаров продавца
         bonus: +seller.bonus.toFixed(2) // Число с двумя знаками после точки, бонус продавца
     }));
+    // console.log(sellerStats.top_products);
 }
-
