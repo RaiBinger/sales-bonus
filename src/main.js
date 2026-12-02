@@ -41,10 +41,9 @@ function calculateBonusByProfit(index, total, seller) {
 function analyzeSalesData(data, options) {
 // @TODO: Проверка входных данных
     if (!data) {
-        throw new Error("Некорретные данные");
-    };
+        throw new Error("Некорректные данные");
+    }
     const dataKeysArr = Object.keys(data);
-    // console.log(dataKeysArr);
     dataKeysArr.forEach(item => {
         if (!Array.isArray(data[item]) || data[item].length === 0) {
             throw new Error(`${item} должно быть непустым массивом`)
@@ -57,7 +56,7 @@ function analyzeSalesData(data, options) {
         || typeof calculateRevenue !== 'function'
         || typeof calculateBonus !== 'function') {
         throw new Error("Нет опций для расчета");
-    };
+    }
 // @TODO: Подготовка промежуточных данных для сбора статистики
     const sellerStats = data.sellers.map(seller => {
         return {
@@ -69,19 +68,17 @@ function analyzeSalesData(data, options) {
             products_sold: {}
         };
     });
-    // console.log(sellerStats);
+
 // @TODO: Индексация продавцов и товаров для быстрого доступа
     const sellerIndex = sellerStats.reduce((result, seller) => {
         result[seller.id] = seller;
         return result;
     }, {});
-    // console.log("sellerIndex", sellerIndex);
 
     const productIndex = data.products.reduce((result, product) => {
         result[product.sku] = product;
         return result;
     }, {});
-    // console.log("productIndex", productIndex);
 // @TODO: Расчет выручки и прибыли для каждого продавца
     data.purchase_records.forEach(record => {
         const seller = sellerIndex[record.seller_id];
@@ -89,44 +86,35 @@ function analyzeSalesData(data, options) {
         seller.revenue += record.total_amount;
         record.items.forEach(item => {
             const product = productIndex[item.sku];
-            // console.log(productIndex[item.sku]);
-            const cost = product.purchase_price * item.quantity;                
+            const cost = product.purchase_price * item.quantity;
             const revenue = calculateRevenue(item);
-            // console.log(item);
             const profit = revenue - cost;
-            // console.log(profit);
-            // console.log(item.sku, "cost", cost, "revenue", revenue, "profit", profit, "quantity", item.quantity);
             seller.profit += profit;
             if (!seller.products_sold[item.sku]) {
                 seller.products_sold[item.sku] = item.quantity;
-                // console.log(seller.products_sold);
             } else {
                 seller.products_sold[item.sku] += item.quantity;
             }
-            // console.log(seller.products_sold);
         });
     });
 // @TODO: Сортировка продавцов по прибыли
     sellerStats.sort((a, b) => b.profit - a.profit); 
-    // console.log("sellerStats", sellerStats);
-// @TODO: Назначение премий на основе ранжирования        
+// @TODO: Назначение премий на основе ранжирования
     sellerStats.forEach((seller, index) => {
         seller.bonus = calculateBonus(index, sellerStats.length, seller);
         seller.top_products = Object.entries(seller.products_sold)
             .map(([sku, quantity]) => ({sku, quantity}))
             .sort((a, b) => b.quantity - a.quantity)
             .slice(0, 10);
-        // console.log("seller.top_product", seller.top_products);
     });
 // @TODO: Подготовка итоговой коллекции с нужными полями
     return sellerStats.map(seller => ({
-        seller_id: seller.id, // Строка, идентификатор продавца
-        name: seller.name, // Строка, имя продавца
-        revenue: +seller.revenue.toFixed(2), // Число с двумя знаками после точки, выручка продавца
-        profit: +seller.profit.toFixed(2), // Число с двумя знаками после точки, прибыль продавца
-        sales_count: Math.round(seller.sales_count), // Целое число, количество продаж продавца
-        top_products: seller.top_products, // Массив объектов вида: { "sku": "SKU_008","quantity": 10}, топ-10 товаров продавца
-        bonus: +seller.bonus.toFixed(2) // Число с двумя знаками после точки, бонус продавца
+        seller_id: seller.id,
+        name: seller.name,
+        revenue: +seller.revenue.toFixed(2),
+        profit: +seller.profit.toFixed(2),
+        sales_count: Math.round(seller.sales_count),
+        top_products: seller.top_products,
+        bonus: +seller.bonus.toFixed(2)
     }));
-    // console.log(sellerStats.top_products);
 }
