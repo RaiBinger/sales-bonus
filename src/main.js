@@ -103,10 +103,7 @@ function analyzeSalesData(data, options) {
             } else {
                 seller.products_sold[item.sku] += item.quantity;
             }
-            // seller.products_sold[item.sku] += item.quantity;
-            // console.log(item);
             // console.log(seller.products_sold);
-            // console.log(seller.products_sold[item.sku]);
         });
     });
 // @TODO: Сортировка продавцов по прибыли
